@@ -1,0 +1,90 @@
+[gd_scene load_steps=12 format=3 uid="uid://be05pbs80yqhh"]
+
+[ext_resource type="PackedScene" uid="uid://prh35jb6tjtd" path="res://player/sophia_skin/sophia_skin.tscn" id="1_5wjm4"]
+[ext_resource type="Script" uid="uid://expy330fo81n" path="res://player/player_3d.gd" id="1_a5lo2"]
+[ext_resource type="AudioStream" uid="uid://bhoyegbjust84" path="res://player/sounds/robot_land.wav" id="3_nrofp"]
+[ext_resource type="AudioStream" uid="uid://b4x0f4pgfifoo" path="res://player/sounds/robot_jump.wav" id="4_wxf5c"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3swsy"]
+radius = 0.19140625
+
+[sub_resource type="Curve" id="Curve_1obgi"]
+_data = [Vector2(0, 0.742241), 0.0, 0.0, 0, 0, Vector2(0.139952, 0.986755), 0.129787, 0.129787, 0, 0, Vector2(0.631579, 1), 0.0, 0.0, 0, 0, Vector2(0.785885, 0.873668), -1.98736, -1.98736, 0, 0, Vector2(1, 0.0148119), -5.26067, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="CurveTexture" id="CurveTexture_8asvs"]
+width = 32
+curve = SubResource("Curve_1obgi")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jeexd"]
+lifetime_randomness = 0.33
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0.5, 0)
+tangential_accel_min = -2.23517e-06
+tangential_accel_max = 0.199998
+scale_min = 0.8
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_8asvs")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kpdwg"]
+shading_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.536729, 0.511356, 0.854902, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_cdrrj"]
+material = SubResource("StandardMaterial3D_kpdwg")
+radius = 0.15
+height = 0.3
+radial_segments = 8
+rings = 8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_a5lo2"]
+
+[node name="Player3D" type="CharacterBody3D"]
+script = ExtResource("1_a5lo2")
+wall_friction = 0.804
+
+[node name="CharacterCollisionShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_3swsy")
+
+[node name="SophiaSkin" parent="." instance=ExtResource("1_5wjm4")]
+unique_name_in_owner = true
+
+[node name="DustParticles" type="GPUParticles3D" parent="SophiaSkin"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136607, -0.190934)
+cast_shadow = 0
+gi_mode = 0
+amount = 10
+lifetime = 0.7
+explosiveness = 0.05
+process_material = SubResource("ParticleProcessMaterial_jeexd")
+draw_pass_1 = SubResource("SphereMesh_cdrrj")
+
+[node name="LandingSound" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("3_nrofp")
+volume_db = 1.0
+
+[node name="JumpSound" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_wxf5c")
+volume_db = 1.0
+
+[node name="CameraPivot" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 1.1947111, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+shape = SubResource("SphereShape3D_a5lo2")
+spring_length = 8.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+unique_name_in_owner = true
